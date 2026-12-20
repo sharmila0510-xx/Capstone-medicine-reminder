@@ -1,23 +1,41 @@
-import logo from './logo.svg';
-import './App.css';
+
+import { useState, useEffect } from "react";
+import AddMedicine from "./components/AddMedicine";
+import MedicineList from "./components/MedicineList";
+import Register from "./components/Register";
 
 function App() {
+  const [medicines, setMedicines] = useState([]);
+  const [isRegistered, setIsRegistered] = useState(false);
+
+  const getMedicines = () => {
+    fetch("http://localhost:5000/medicines")
+      .then((res) => res.json())
+      .then((data) => {
+        setMedicines(data);
+      })
+      .catch((error) => console.log(error));
+  };
+
+  useEffect(() => {
+    getMedicines();
+  }, []);
+
   return (
     <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
+      <h1>Medicine Reminder</h1>
+
+      {!isRegistered ? (
+        <Register onRegister={() => setIsRegistered(true)} />
+      ) : (
+        <>
+          <AddMedicine />
+          <MedicineList
+            medicines={medicines}
+            getMedicines={getMedicines}
+          />
+        </>
+      )}
     </div>
   );
 }
