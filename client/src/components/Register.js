@@ -1,27 +1,35 @@
+
 import { useState } from "react";
 
 function Register({ onRegister }) {
-
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+
+  const API_URL =
+    process.env.REACT_APP_API_URL || "http://localhost:5000";
 
   const handleSubmit = async (e) => {
     e.preventDefault();
 
     try {
-      const res = await fetch("http://localhost:5000/register", {
+      const res = await fetch(`${API_URL}/register`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name, email, password }),
       });
-      if (!res.ok) return alert((await res.json()).error);
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        return alert(data.error || "Registration failed");
+      }
 
       alert("Registration successful! Please log in.");
       onRegister();
     } catch (error) {
       console.log(error);
-      alert("Registration failed");
+      alert("Registration failed. Please try again.");
     }
   };
 
