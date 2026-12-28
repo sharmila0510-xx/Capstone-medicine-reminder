@@ -10,8 +10,12 @@ require("dotenv").config({ path: path.join(__dirname, ".env") });
 
 const { PORT = 5000, MONGO_URI, JWT_SECRET } = process.env;
 
-const app = express();
-app.use(cors({ origin: "http://localhost:3000" }));
+app.use(cors({
+  origin: [
+    "http://localhost:3000",
+    "https://capstone-medicine-reminder.netlify.app"
+  ]
+}));
 app.use(express.json());
 
 const userSchema = new mongoose.Schema({
