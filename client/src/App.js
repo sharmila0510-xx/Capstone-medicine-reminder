@@ -1,8 +1,12 @@
-import { useState, useEffect } from "react";
+
+import { useState, useEffect, useCallback } from "react";
 import AddMedicine from "./components/AddMedicine";
 import MedicineList from "./components/MedicineList";
 import Register from "./components/Register";
 import Login from "./components/login";
+
+const API_URL =
+  process.env.REACT_APP_API_URL || "http://localhost:5000";
 
 function App() {
   const [medicines, setMedicines] = useState([]);
@@ -10,33 +14,46 @@ function App() {
   const [showRegister, setShowRegister] = useState(false);
   const [editing, setEditing] = useState(null);
 
-  const logout = () => {
+  const logout = useCallback(() => {
     localStorage.removeItem("token");
     setToken(null);
     setMedicines([]);
     setEditing(null);
-  };
+  }, []);
 
   const login = (newToken) => {
     localStorage.setItem("token", newToken);
     setToken(newToken);
   };
 
-  const getMedicines = async () => {
+  const getMedicines = useCallback(async () => {
     try {
-      const res = await fetch("http://localhost:5000/medicines", {
-        headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
+      const res = await fetch(`${API_URL}/medicines`, {
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
+        },
       });
-      if (res.status === 401) return logout();
+
+      if (res.status === 401) {
+        logout();
+        return;
+      }
+
+      if (!res.ok) {
+        throw new Error("Failed to fetch medicines");
+      }
+
       setMedicines(await res.json());
     } catch (error) {
       console.log(error);
     }
-  };
+  }, [logout]);
 
   useEffect(() => {
-    if (token) getMedicines();
-  }, [token]);
+    if (token) {
+      getMedicines();
+    }
+  }, [token, getMedicines]);
 
   const handleSaved = () => {
     setEditing(null);
@@ -54,6 +71,7 @@ function App() {
           ) : (
             <Login onLogin={login} />
           )}
+
           <p>
             <button onClick={() => setShowRegister(!showRegister)}>
               {showRegister ? "Back to Login" : "New user? Register"}
@@ -62,13 +80,17 @@ function App() {
         </>
       ) : (
         <>
-          <p><button onClick={logout}>Logout</button></p>
+          <p>
+            <button onClick={logout}>Logout</button>
+          </p>
+
           <AddMedicine
             key={editing ? editing._id : "new"}
             editing={editing}
             onSaved={handleSaved}
             onCancel={() => setEditing(null)}
           />
+
           <MedicineList
             medicines={medicines}
             getMedicines={getMedicines}
