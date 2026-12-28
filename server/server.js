@@ -113,4 +113,5 @@ mongoose.connect(MONGO_URI)
         console.log("MongoDB connected successfully!");
         app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
     })
+    
     .catch((err) => console.log(err));
