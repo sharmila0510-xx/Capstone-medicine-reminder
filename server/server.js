@@ -5,8 +5,9 @@ const cors = require("cors");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 
-// Read secrets from server/.env
-process.loadEnvFile(path.join(__dirname, ".env"));
+// Read environment variables
+require("dotenv").config({ path: path.join(__dirname, ".env") });
+
 const { PORT = 5000, MONGO_URI, JWT_SECRET } = process.env;
 
 const app = express();
